@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <string.h>
 
-static size_t strnlen(const char *s, size_t maxlen)
+static size_t log_strnlen(const char *s, size_t maxlen)
 {
     size_t len = 0;
     while (len < maxlen && s[len] != '\0')
@@ -80,7 +80,7 @@ void LOG_Process(void)
     }
     if (transmit_interface != NULL)
     {
-        transmit_interface(buffer.buffer,strnlen(buffer.buffer,LOG_BUFFER_SIZE));
+        transmit_interface(buffer.buffer,log_strnlen(buffer.buffer,LOG_BUFFER_SIZE));
     }
 }
 #endif
@@ -123,7 +123,7 @@ void LOG_RAW(const char* fmt,...)
     #else
     if (transmit_interface != NULL)
     {
-        transmit_interface(buffer, strnlen(buffer, LOG_BUFFER_SIZE));
+        transmit_interface(buffer, log_strnlen(buffer, LOG_BUFFER_SIZE));
     }
     #endif // LOG_USE_QUEUE == 1
 }
