@@ -10,13 +10,14 @@ option(PROTOCOL_BUILD_TESTS "Build protocol standalone tests" OFF)
 
 add_library(protocol STATIC
     protocol.c
-    Log/Log.c
+    crc32.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../Log/Log.c
 )
 
 target_include_directories(protocol PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/Log
-    ${CMAKE_CURRENT_SOURCE_DIR}/static_queue
+    ${CMAKE_CURRENT_SOURCE_DIR}/../Log
+    ${CMAKE_CURRENT_SOURCE_DIR}/../static_queue
 )
 
 if(PROTOCOL_BUILD_TESTS)
