@@ -492,6 +492,33 @@ static void test_receive_with_noise_and_fragmentation(void)
     assert(memcmp(fixture.rx_spy.payload, payload, sizeof(payload)) == 0);
 }
 
+static void test_stop_and_wait_rejects_second_frame_while_waiting(void)
+{
+    protocol_fixture_t fixture;
+    const uint8_t payload[] = {0x01u};
+    uint8_t ack_frame[TEST_MAX_FRAME_LEN];
+    const uint8_t ack_payload[] = {0x90u, 0x00u};
+    const size_t ack_len = build_frame(ack_frame, TEST_ACK_TYPE, 0x00u, ack_payload, 2u);
+
+    reset_fixture(&fixture, true);
+    assert(Uart_Protocol_Transmit_Frame(&fixture.protocol, payload, 0x90u, 1u));
+    assert(protocol_is_waiting_ack(&fixture));
+    assert(fixture.tx_spy.call_count == 1u);
+
+    /* 前一行仍等待 ACK，stop-and-wait 必须拒绝新的数据帧且不覆盖待确认帧 */
+    assert(!Uart_Protocol_Transmit_Frame(&fixture.protocol, payload, 0x91u, 1u));
+    assert(fixture.tx_spy.call_count == 1u);
+    assert(protocol_is_waiting_ack(&fixture));
+
+    feed_frame(&fixture, ack_frame, ack_len);
+    assert(!protocol_is_waiting_ack(&fixture));
+
+    assert(Uart_Protocol_Transmit_Frame(&fixture.protocol, payload, 0x91u, 1u));
+    assert(fixture.tx_spy.call_count == 2u);
+    const size_t second_offset = TEST_FRAME_OVERHEAD + 1u;
+    assert(fixture.tx_spy.buffer[second_offset + 3u] == 0x01u);
+}
+
 static void test_ack_type_cannot_be_used_for_data_frames(void)
 {
     protocol_fixture_t fixture;
@@ -518,6 +545,7 @@ int main(void)
     test_stale_ack_is_ignored();
     test_parse_watchdog_resets_partial_frame();
     test_receive_with_noise_and_fragmentation();
+    test_stop_and_wait_rejects_second_frame_while_waiting();
     test_ack_type_cannot_be_used_for_data_frames();
 
     puts("protocol_test: all tests passed");

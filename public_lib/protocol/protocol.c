@@ -861,6 +861,12 @@ static bool __Uart_Protocol_ValidateTransmit(UART_protocol_t* protocol_instance,
         LOG_WARN("Data length %u exceeds maximum payload size. Cannot transmit data.", len);
         return false;
     }
+    if (__Uart_Protocol_ReadBitFlag(protocol_instance, isEnableAck) &&
+        __Uart_Protocol_ReadBitFlag(protocol_instance, isWatingForAck))
+    {
+        LOG_WARN("Stop-and-wait: previous frame is still waiting for ACK. Cannot transmit another frame.");
+        return false;
+    }
     return true;
 }
 
