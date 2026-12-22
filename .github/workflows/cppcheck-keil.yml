@@ -75,6 +75,7 @@ jobs:
               --suppress=*:*/LCD/ILI9341/*
               --suppress=unknownMacro:*/Guider/generated/*
               --suppress=unknownMacro:*/protocol/protocol.h
+              --suppress=unknownMacro:*/protocol/tests/*
               --suppress=uninitvar:*/LCD/ILI9341/*
               --suppress=invalidPointerCast:*/MadgwickAHRS.c
               --max-configs=1
@@ -362,6 +363,7 @@ jobs:
               --suppress=*:*/LCD/ILI9341/* \
               --suppress=unknownMacro:*/Guider/generated/* \
               --suppress=unknownMacro:*/protocol/protocol.h \
+              --suppress=unknownMacro:*/protocol/tests/* \
               --suppress=uninitvar:*/LCD/ILI9341/* \
               --suppress=invalidPointerCast:*/MadgwickAHRS.c \
               >"${report_log}" 2>&1
@@ -399,6 +401,7 @@ jobs:
               --suppress=*:*/LCD/ILI9341/* \
               --suppress=unknownMacro:*/Guider/generated/* \
               --suppress=unknownMacro:*/protocol/protocol.h \
+              --suppress=unknownMacro:*/protocol/tests/* \
               --suppress=uninitvar:*/LCD/ILI9341/* \
               --suppress=invalidPointerCast:*/MadgwickAHRS.c \
               >"${error_xml}" 2>&1
